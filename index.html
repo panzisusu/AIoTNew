@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>你好, HELLO! - 歡迎光臨</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 炫彩背景特效 -->
+    <div class="bg-glow"></div>
+    <div class="bg-mesh"></div>
+    <div class="particles-container" id="particles-container"></div>
+    
+    <main class="container">
+        <!-- 3D 玻璃擬態互動卡片 -->
+        <div class="glass-card" id="interactive-card">
+            <div class="card-glow" id="card-glow"></div>
+            
+            <div class="badge-container">
+                <span class="badge" id="lang-badge">中文 / English</span>
+            </div>
+            
+            <h1 class="greeting-text" id="greeting-title">
+                <span class="word accent-gradient" id="text-primary">你好</span>
+                <span class="separator">/</span>
+                <span class="word outline-text" id="text-secondary">HELLO</span>
+            </h1>
+            
+            <p class="subtitle" id="subtitle-text">歡迎來到我的全新 GitHub 專案網頁。這是一個極致視覺與流暢互動的起點。</p>
+            
+            <div class="interactive-section">
+                <button class="btn btn-primary" id="interactive-btn">
+                    <span>點擊送出祝福</span>
+                    <div class="ripple-glow"></div>
+                </button>
+                <button class="btn btn-secondary" id="cycle-btn">
+                    <span>切換語言</span>
+                </button>
+            </div>
+            
+            <div class="footer-note">
+                <p>Designed with premium aesthetics &amp; motion</p>
+            </div>
+        </div>
+    </main>
+    <script src="script.js"></script>
+</body>
+</html>
