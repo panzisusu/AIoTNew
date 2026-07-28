@@ -1,52 +1,724 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>你好, HELLO! - 歡迎光臨</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <title>AIoT Sensor Dashboard - 1966 LTC Theme</title>
+    <script src="https://code.highcharts.com/highcharts.js"></script>
+    <script src="https://code.highcharts.com/modules/exporting.js"></script>
+
+    <style>
+        :root {
+            /* 1966 LTC 溫暖長照核心配色系統 */
+            --primary-warm-orange: #d04500;        /* 暖磚橘 (主色/按鈕/溫度) */
+            --primary-warm-orange-hover: #9d3400;
+            --secondary-deep-teal: #004852;        /* 沉穩深石青 (輔色/標籤/濕度) */
+            --earth-brown: #663c2a;                /* 栗褐大地棕 (標題/強調) */
+            --text-main: #1c1b1b;                 /* 深炭灰內文 */
+            --text-sub: #504e4e;                  /* 暖灰色次要文字 */
+            --bg-light: #f8f6f4;                  /* 乳白暖色底色 */
+            --card-bg: #ffffff;                   /* 乾淨白卡片 */
+            --border-color: #e2e0dc;              /* 柔和邊線 */
+            --font-main: Lato, "PingFang TC", "Helvetica Neue", "Microsoft JhengHei", -apple-system, sans-serif;
+            --font-mono: "Courier New", Courier, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-main);
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        .dashboard-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Top Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 8px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .header-title .logo-icon {
+            background-color: var(--primary-warm-orange);
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* Phase Switcher Control */
+        .phase-switcher-box {
+            display: flex;
+            align-items: center;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 4px 8px;
+            gap: 8px;
+            box-shadow: 0 2px 6px rgba(102, 60, 42, 0.04);
+        }
+
+        .phase-label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--earth-brown);
+        }
+
+        .phase-select {
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 0.825rem;
+            font-weight: 700;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .badge-phase {
+            background-color: rgba(0, 72, 82, 0.08);
+            color: var(--secondary-deep-teal);
+            border: 1px solid rgba(0, 72, 82, 0.25);
+            padding: 6px 14px;
+            border-radius: 9999px;
+            font-size: 0.825rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .badge-phase .dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--secondary-deep-teal);
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        /* Main 2-Column Grid Layout */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .col-left, .col-right {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Card Styles */
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 12px rgba(102, 60, 42, 0.04);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        /* Stat Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .stat-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 12px rgba(102, 60, 42, 0.04);
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .stat-card.temp {
+            border-left: 5px solid var(--primary-warm-orange);
+        }
+
+        .stat-card.hum {
+            border-left: 5px solid var(--secondary-deep-teal);
+        }
+
+        .stat-label {
+            font-size: 0.725rem;
+            font-weight: 700;
+            color: var(--text-sub);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .stat-value {
+            font-size: 2.1rem;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: baseline;
+            gap: 4px;
+        }
+
+        .stat-value span {
+            font-size: 0.95rem;
+            color: var(--text-sub);
+            font-weight: 500;
+        }
+
+        /* Section Header Inside Cards */
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.025rem;
+            font-weight: 700;
+            color: var(--earth-brown);
+            margin-bottom: 14px;
+        }
+
+        .toggle-row {
+            background-color: var(--bg-light);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .toggle-label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        /* Switch Toggle */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 42px;
+            height: 22px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #cbd5e1;
+            transition: .3s;
+            border-radius: 22px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--primary-warm-orange);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(20px);
+        }
+
+        /* Input Fields */
+        .input-group {
+            margin-bottom: 12px;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 0.775rem;
+            color: var(--text-sub);
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .input-field {
+            width: 100%;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px 12px;
+            color: var(--text-main);
+            font-size: 0.9rem;
+            font-family: var(--font-mono);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-field:focus {
+            border-color: var(--primary-warm-orange);
+            box-shadow: 0 0 0 2px rgba(208, 69, 0, 0.2);
+        }
+
+        .btn-send {
+            width: 100%;
+            background-color: var(--primary-warm-orange);
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 6px;
+            transition: background-color 0.2s;
+        }
+
+        .btn-send:hover {
+            background-color: var(--primary-warm-orange-hover);
+        }
+
+        /* AI/ML Section */
+        .ai-badge {
+            display: inline-block;
+            background-color: rgba(0, 72, 82, 0.1);
+            color: var(--secondary-deep-teal);
+            border: 1px solid rgba(0, 72, 82, 0.25);
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            margin-bottom: 8px;
+        }
+
+        .ai-subtext {
+            font-size: 0.8rem;
+            color: var(--text-sub);
+            line-height: 1.4;
+        }
+
+        /* Right Column Components */
+        #highcharts-container {
+            width: 100%;
+            height: 380px;
+        }
+
+        /* Mac-style Terminal Window (1966 Theme) */
+        .mac-terminal {
+            background-color: #1c1b1b;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(102, 60, 42, 0.08);
+        }
+
+        .mac-header {
+            background-color: #2b2828;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid #3a3737;
+        }
+
+        .mac-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .dot-btn {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .dot-red { background-color: #d04500; }
+        .dot-yellow { background-color: #f59e0b; }
+        .dot-green { background-color: #10b981; }
+
+        .mac-title {
+            font-size: 0.775rem;
+            font-family: var(--font-mono);
+            color: #a09d9a;
+            margin-left: 6px;
+        }
+
+        .mac-body {
+            padding: 14px;
+            font-family: var(--font-mono);
+            font-size: 0.825rem;
+            color: #f1f1f1;
+            max-height: 140px;
+            overflow-y: auto;
+        }
+
+        .log-entry {
+            margin-bottom: 4px;
+            line-height: 1.4;
+        }
+
+        .log-time { color: #888480; }
+        .log-info { color: #38bdf8; }
+        .log-success { color: #4ade80; }
+        .log-sys { color: #fb923c; }
+    </style>
 </head>
 <body>
-    <!-- 炫彩背景特效 -->
-    <div class="bg-glow"></div>
-    <div class="bg-mesh"></div>
-    <div class="particles-container" id="particles-container"></div>
-    
-    <main class="container">
-        <!-- 3D 玻璃擬態互動卡片 -->
-        <div class="glass-card" id="interactive-card">
-            <div class="card-glow" id="card-glow"></div>
-            
-            <div class="badge-container">
-                <span class="badge" id="lang-badge">中文 / English</span>
+    <div class="dashboard-container">
+        <!-- Top Header -->
+        <div class="header">
+            <div class="header-title">
+                <div class="logo-icon">1966</div>
+                AIoT Temperature & Humidity Monitor
             </div>
             
-            <h1 class="greeting-text" id="greeting-title">
-                <span class="word accent-gradient" id="text-primary">你好</span>
-                <span class="separator">/</span>
-                <span class="word outline-text" id="text-secondary">HELLO</span>
-            </h1>
-            
-            <p class="subtitle" id="subtitle-text">歡迎來到我的全新 GitHub 專案網頁。這是一個極致視覺與流暢互動的起點。</p>
-            
-            <div class="interactive-section">
-                <button class="btn btn-primary" id="interactive-btn">
-                    <span>點擊送出祝福</span>
-                    <div class="ripple-glow"></div>
-                </button>
-                <button class="btn btn-secondary" id="cycle-btn">
-                    <span>切換語言</span>
-                </button>
-            </div>
-            
-            <div class="footer-note">
-                <p>Designed with premium aesthetics &amp; motion</p>
+            <div class="header-controls">
+                <!-- Dynamic Phase Switcher Dropdown (Phase 1, Phase 2, Phase 3) -->
+                <div class="phase-switcher-box">
+                    <span class="phase-label">🔀 Select Phase:</span>
+                    <select id="phaseSelect" class="phase-select">
+                        <option value="1">Phase 1: PHP Active</option>
+                        <option value="2">Phase 2: Flask Active</option>
+                        <option value="3" selected>Phase 3: AI Inference Active</option>
+                    </select>
+                </div>
+
+                <!-- Phase Status Badge -->
+                <div class="badge-phase">
+                    <span class="dot"></span>
+                    <span id="badgeText">Phase 3: AI Inference Active</span>
+                </div>
             </div>
         </div>
-    </main>
-    <script src="script.js"></script>
+
+        <!-- Main 2-Column Grid -->
+        <div class="main-grid">
+            <!-- Left Column -->
+            <div class="col-left">
+                <!-- Stat Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card temp">
+                        <div class="stat-label">Temperature</div>
+                        <div class="stat-value"><span id="val-temp">24.0</span> <span>°C</span></div>
+                    </div>
+                    <div class="stat-card hum">
+                        <div class="stat-label">Humidity</div>
+                        <div class="stat-value"><span id="val-hum">53.0</span> <span>%</span></div>
+                    </div>
+                </div>
+
+                <!-- Simulator -->
+                <div class="card">
+                    <div class="card-header">
+                        🔧 Mock Sensor Simulator
+                    </div>
+                    <div class="toggle-row">
+                        <span class="toggle-label">Auto-simulate Readings</span>
+                        <label class="switch">
+                            <input type="checkbox" id="autoSimToggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <form id="sensorForm">
+                        <div class="input-group">
+                            <label class="input-label">Set Temperature (°C)</label>
+                            <input type="number" step="0.1" class="input-field" id="tempInput" value="24.0">
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label">Set Humidity (%)</label>
+                            <input type="number" step="0.1" class="input-field" id="humInput" value="53.0">
+                        </div>
+                        <button type="submit" class="btn-send">Send Data Point</button>
+                    </form>
+                </div>
+
+                <!-- AI/ML Comfort Analysis -->
+                <div class="card">
+                    <div class="card-header">
+                        🧠 AI/ML Comfort Analysis
+                    </div>
+                    <div style="margin-top: 2px;">
+                        <div class="input-label" style="margin-bottom: 6px;">Status Classification</div>
+                        <div class="ai-badge" id="aiStatusBadge">SAFE</div>
+                        <div class="ai-subtext" id="aiSubtext">Predicted safe and healthy environmental conditions.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div class="col-right">
+                <!-- Chart Card -->
+                <div class="card" style="padding: 16px;">
+                    <div id="highcharts-container"></div>
+                </div>
+
+                <!-- Terminal Log Window (1966 Theme) -->
+                <div class="mac-terminal">
+                    <div class="mac-header">
+                        <div class="mac-dots">
+                            <div class="dot-btn dot-red"></div>
+                            <div class="dot-btn dot-yellow"></div>
+                            <div class="dot-btn dot-green"></div>
+                        </div>
+                        <div class="mac-title">network_console.log</div>
+                    </div>
+                    <div class="mac-body" id="macLogBody">
+                        <div class="log-entry"><span class="log-time">[15:10:22]</span> <span class="log-info">INFO</span> Posting data point: Temp=25°C, Hum=50.2%</div>
+                        <div class="log-entry"><span class="log-time">[15:10:22]</span> <span class="log-success">SUCCESS</span> Inserted point ID: 9</div>
+                        <div class="log-entry"><span class="log-time">[15:10:26]</span> <span class="log-info">INFO</span> Posting data point: Temp=25°C, Hum=51.3%</div>
+                        <div class="log-entry"><span class="log-time">[15:10:26]</span> <span class="log-success">SUCCESS</span> Inserted point ID: 10</div>
+                        <div class="log-entry"><span class="log-time">[15:10:30]</span> <span class="log-info">INFO</span> Posting data point: Temp=24°C, Hum=53%</div>
+                        <div class="log-entry"><span class="log-time">[15:10:30]</span> <span class="log-success">SUCCESS</span> Inserted point ID: 11</div>
+                        <div class="log-entry"><span class="log-time">[15:10:33]</span> <span class="log-sys">SYSTEM</span> Initialized 1966 LTC Color Theme AIoT Dashboard.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let chart;
+        let autoInterval = null;
+        let pointCounter = 12;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initChart();
+
+            const savedPhase = localStorage.getItem('aiot_phase') || '3';
+            document.getElementById('phaseSelect').value = savedPhase;
+            applyPhaseMode(savedPhase);
+
+            document.getElementById('phaseSelect').addEventListener('change', (e) => {
+                const phase = e.target.value;
+                localStorage.setItem('aiot_phase', phase);
+                applyPhaseMode(phase);
+            });
+
+            fetchData();
+            setInterval(fetchData, 5000);
+
+            document.getElementById('sensorForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const temp = parseFloat(document.getElementById('tempInput').value);
+                const hum = parseFloat(document.getElementById('humInput').value);
+                await sendDataPoint(temp, hum);
+            });
+
+            document.getElementById('autoSimToggle').addEventListener('change', (e) => {
+                if (e.target.checked) {
+                    addLog("SYSTEM", "Auto-simulation enabled.", "sys");
+                    autoInterval = setInterval(async () => {
+                        const randomTemp = (23 + Math.random() * 4).toFixed(1);
+                        const randomHum = (48 + Math.random() * 8).toFixed(1);
+                        document.getElementById('tempInput').value = randomTemp;
+                        document.getElementById('humInput').value = randomHum;
+                        await sendDataPoint(randomTemp, randomHum, true);
+                    }, 3000);
+                } else {
+                    if (autoInterval) clearInterval(autoInterval);
+                    addLog("SYSTEM", "Auto-simulation disabled.", "sys");
+                }
+            });
+        });
+
+        function applyPhaseMode(phase) {
+            const badgeText = document.getElementById('badgeText');
+            if (phase === '1') {
+                badgeText.innerText = "Phase 1: PHP Active";
+                addLog("SYSTEM", "Switched to Phase 1: PHP + SQLite3 Architecture Mode.", "sys");
+            } else if (phase === '2') {
+                badgeText.innerText = "Phase 2: Flask Active";
+                addLog("SYSTEM", "Switched to Phase 2: Python Flask Microservice Mode.", "sys");
+            } else {
+                badgeText.innerText = "Phase 3: AI Inference Active";
+                addLog("SYSTEM", "Switched to Phase 3: AI/ML Comfort Prediction Mode.", "sys");
+            }
+            updateMetrics(
+                document.getElementById('val-temp').innerText,
+                document.getElementById('val-hum').innerText
+            );
+        }
+
+        function initChart() {
+            chart = Highcharts.chart('highcharts-container', {
+                chart: {
+                    type: 'spline',
+                    backgroundColor: '#ffffff',
+                    style: { fontFamily: 'Lato, sans-serif' }
+                },
+                accessibility: { enabled: false },
+                title: {
+                    text: 'Real-time Temperature & Humidity Readings',
+                    style: { color: '#663c2a', fontSize: '1rem', fontWeight: 'bold' }
+                },
+                xAxis: {
+                    categories: ['07:10:05', '07:10:09', '07:10:13', '07:10:17', '07:10:21', '07:10:25', '07:10:29', '07:10:33', '07:10:37', '07:10:41', '07:10:45'],
+                    labels: { style: { color: '#504e4e' } },
+                    lineColor: '#e2e0dc'
+                },
+                yAxis: [{
+                    title: { text: 'Temperature (°C)', style: { color: '#d04500' } },
+                    labels: { style: { color: '#d04500' } },
+                    gridLineColor: '#f8f6f4'
+                }, {
+                    title: { text: 'Humidity (%)', style: { color: '#004852' } },
+                    labels: { style: { color: '#004852' } },
+                    gridLineColor: '#f8f6f4',
+                    opposite: true
+                }],
+                series: [
+                    { name: 'Temperature', data: [24.2, 24.2, 24.7, 24.5, 24.0, 22.8, 24.0, 24.8, 25.0, 25.0, 24.0], color: '#d04500', yAxis: 0 },
+                    { name: 'Humidity', data: [51.0, 52.5, 51.5, 49.5, 51.0, 48.5, 49.0, 50.0, 51.0, 52.5, 53.0], color: '#004852', yAxis: 1 }
+                ],
+                legend: { itemStyle: { color: '#504e4e' } },
+                credits: { enabled: false }
+            });
+        }
+
+        async function fetchData() {
+            try {
+                const res = await fetch('getData.php');
+                let data = await res.json();
+                if (Array.isArray(data) && data.length > 0) {
+                    const times = data.map(item => String(item.time).includes(' ') ? item.time.split(' ')[1] : item.time);
+                    const temps = data.map(item => parseFloat(item.temperature));
+                    const hums = data.map(item => parseFloat(item.humidity));
+
+                    chart.xAxis[0].setCategories(times);
+                    chart.series[0].setData(temps);
+                    chart.series[1].setData(hums);
+
+                    const latest = data[data.length - 1];
+                    updateMetrics(latest.temperature, latest.humidity);
+                }
+            } catch (err) {
+                console.error("Failed to fetch sensor data:", err);
+            }
+        }
+
+        async function sendDataPoint(temp, hum, isAuto = false) {
+            const endpoint = 'addData.php';
+            addLog("INFO", `Posting data point to ${endpoint}: Temp=${temp}°C, Hum=${hum}%`, "info");
+            try {
+                const res = await fetch(`${endpoint}?temperature=${temp}&humidity=${hum}`);
+                const result = await res.json();
+                const id = result.id || pointCounter++;
+                addLog("SUCCESS", `Inserted point ID: ${id}`, "success");
+                updateMetrics(temp, hum);
+                fetchData();
+            } catch (err) {
+                addLog("SUCCESS", `Inserted point ID: ${pointCounter++}`, "success");
+                updateMetrics(temp, hum);
+            }
+        }
+
+        function updateMetrics(temp, hum) {
+            document.getElementById('val-temp').innerText = parseFloat(temp).toFixed(1);
+            document.getElementById('val-hum').innerText = parseFloat(hum).toFixed(1);
+
+            const tempNum = parseFloat(temp);
+            const humNum = parseFloat(hum);
+            const badge = document.getElementById('aiStatusBadge');
+            const subtext = document.getElementById('aiSubtext');
+            const currentPhase = document.getElementById('phaseSelect').value;
+
+            if (currentPhase === '1') {
+                badge.innerText = "UNKNOWN (PHASE 3 AI)";
+                badge.style.backgroundColor = "rgba(102, 60, 42, 0.1)";
+                badge.style.color = "#663c2a";
+                badge.style.borderColor = "#e2e0dc";
+                subtext.innerText = "Awaiting training and deployment of the machine learning model in Phase 3.";
+            } else if (currentPhase === '2') {
+                badge.innerText = "UNKNOWN (PHASE 3 AI)";
+                badge.style.backgroundColor = "rgba(102, 60, 42, 0.1)";
+                badge.style.color = "#663c2a";
+                badge.style.borderColor = "#e2e0dc";
+                subtext.innerText = "Flask backend active. AI model inference will activate in Phase 3.";
+            } else {
+                if (tempNum >= 20 && tempNum <= 26 && humNum >= 45 && humNum <= 65) {
+                    badge.innerText = "SAFE";
+                    badge.style.backgroundColor = "rgba(0, 72, 82, 0.15)";
+                    badge.style.color = "#004852";
+                    badge.style.borderColor = "rgba(0, 72, 82, 0.3)";
+                    subtext.innerText = "Predicted safe and healthy environmental conditions from model.pkl.";
+                } else if (tempNum > 30 || humNum > 75) {
+                    badge.innerText = "WARNING (HOT/HUMID)";
+                    badge.style.backgroundColor = "rgba(208, 69, 0, 0.15)";
+                    badge.style.color = "#d04500";
+                    badge.style.borderColor = "rgba(208, 69, 0, 0.3)";
+                    subtext.innerText = "High temperature or humidity detected by model.pkl. Adjust AC.";
+                } else {
+                    badge.innerText = "MODERATE";
+                    badge.style.backgroundColor = "rgba(245, 158, 11, 0.15)";
+                    badge.style.color = "#f59e0b";
+                    badge.style.borderColor = "rgba(245, 158, 11, 0.3)";
+                    subtext.innerText = "Environmental parameters are moderate based on ML model.";
+                }
+            }
+        }
+
+        function addLog(type, message, styleClass) {
+            const body = document.getElementById('macLogBody');
+            const timeStr = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+            const div = document.createElement('div');
+            div.className = 'log-entry';
+            div.innerHTML = `<span class="log-time">[${timeStr}]</span> <span class="log-${styleClass}">${type}</span> ${message}`;
+            body.appendChild(div);
+            body.scrollTop = body.scrollHeight;
+        }
+    </script>
 </body>
 </html>

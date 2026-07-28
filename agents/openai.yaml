@@ -1,0 +1,3 @@
+name: openai-agent
+description: OpenAI agent specification for AIoT project.
+model: gpt-4o

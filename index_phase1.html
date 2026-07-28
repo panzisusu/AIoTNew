@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIoT Sensor Dashboard - Phase 1 (PHP Active)</title>
+    <script src="https://code.highcharts.com/highcharts.js"></script>
+    <script src="https://code.highcharts.com/modules/exporting.js"></script>
+    <style>
+        :root {
+            --primary-warm-orange: #d04500;
+            --secondary-deep-teal: #004852;
+            --earth-brown: #663c2a;
+            --text-main: #1c1b1b;
+            --text-sub: #504e4e;
+            --bg-light: #f8f6f4;
+            --card-bg: #ffffff;
+            --border-color: #e2e0dc;
+            --font-main: Lato, "PingFang TC", sans-serif;
+            --font-mono: "Courier New", monospace;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-main); }
+        body { background-color: var(--bg-light); color: var(--text-main); padding: 24px; }
+        .container { max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+        .header { display: flex; justify-content: space-between; align-items: center; }
+        .title { display: flex; align-items: center; gap: 10px; font-size: 1.3rem; font-weight: bold; }
+        .logo { background: var(--primary-warm-orange); color: #fff; width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+        .badge { background: rgba(0,72,82,0.1); color: var(--secondary-deep-teal); padding: 6px 14px; border-radius: 99px; font-size: 0.825rem; font-weight: bold; border: 1px solid var(--border-color); }
+        .card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 20px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .stat { border-left: 5px solid var(--primary-warm-orange); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color); }
+        .stat.hum { border-left-color: var(--secondary-deep-teal); }
+        .stat-num { font-size: 2.2rem; font-weight: bold; margin-top: 4px; }
+        .btn { width: 100%; background: var(--primary-warm-orange); color: #fff; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .input { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid var(--border-color); margin-top: 4px; margin-bottom: 10px; font-family: var(--font-mono); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="title"><div class="logo">P1</div> AIoT Sensor Dashboard (Phase 1: PHP + SQLite)</div>
+            <div class="badge">● Phase 1: PHP Active</div>
+        </div>
+        <div class="grid-2">
+            <div class="stat"><div style="color:var(--text-sub); font-size:0.8rem; font-weight:bold;">TEMPERATURE</div><div class="stat-num" id="tempVal">24.0 °C</div></div>
+            <div class="stat hum"><div style="color:var(--text-sub); font-size:0.8rem; font-weight:bold;">HUMIDITY</div><div class="stat-num" id="humVal">53.0 %</div></div>
+        </div>
+        <div class="card">
+            <h3 style="color:var(--earth-brown); margin-bottom:10px;">🔧 Phase 1 Mock Sensor Simulator</h3>
+            <form id="p1Form">
+                <label style="font-size:0.85rem; color:var(--text-sub);">Set Temperature (°C)</label>
+                <input type="number" step="0.1" class="input" id="tIn" value="24.0">
+                <label style="font-size:0.85rem; color:var(--text-sub);">Set Humidity (%)</label>
+                <input type="number" step="0.1" class="input" id="hIn" value="53.0">
+                <button type="submit" class="btn">Send Data Point to addData.php</button>
+            </form>
+        </div>
+        <div class="card"><div id="chart"></div></div>
+    </div>
+    <script>
+        let chart;
+        document.addEventListener('DOMContentLoaded', () => {
+            chart = Highcharts.chart('chart', {
+                chart: { type: 'spline', backgroundColor: '#ffffff' },
+                accessibility: { enabled: false },
+                title: { text: 'Phase 1: Real-time Sensor Data (PHP API)', style: { color: '#663c2a' } },
+                xAxis: { categories: [] },
+                series: [
+                    { name: 'Temperature', data: [24.0, 25.5], color: '#d04500' },
+                    { name: 'Humidity', data: [53.0, 60.0], color: '#004852', yAxis: 1 }
+                ],
+                yAxis: [{ title: { text: 'Temp (°C)' } }, { title: { text: 'Hum (%)' }, opposite: true }],
+                credits: { enabled: false }
+            });
+            fetchP1();
+        });
+        async function fetchP1() {
+            try {
+                const res = await fetch('getData.php');
+                const data = await res.json();
+                if(Array.isArray(data) && data.length > 0) {
+                    chart.xAxis[0].setCategories(data.map(i => i.time));
+                    chart.series[0].setData(data.map(i => parseFloat(i.temperature)));
+                    chart.series[1].setData(data.map(i => parseFloat(i.humidity)));
+                    const last = data[data.length - 1];
+                    document.getElementById('tempVal').innerText = last.temperature + ' °C';
+                    document.getElementById('humVal').innerText = last.humidity + ' %';
+                }
+            } catch(e){}
+        }
+        document.getElementById('p1Form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const t = document.getElementById('tIn').value;
+            const h = document.getElementById('hIn').value;
+            await fetch(`addData.php?temperature=${t}&humidity=${h}`);
+            fetchP1();
+        });
+    </script>
+</body>
+</html>

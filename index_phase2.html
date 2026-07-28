@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIoT Sensor Dashboard - Phase 2 (Flask Migration)</title>
+    <script src="https://code.highcharts.com/highcharts.js"></script>
+    <script src="https://code.highcharts.com/modules/exporting.js"></script>
+    <style>
+        :root {
+            --primary: #d04500;
+            --secondary: #004852;
+            --earth: #663c2a;
+            --bg: #f8f6f4;
+            --card: #ffffff;
+            --border: #e2e0dc;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Lato, sans-serif; }
+        body { background-color: var(--bg); padding: 24px; }
+        .container { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+        .header { display: flex; justify-content: space-between; align-items: center; }
+        .badge { background: rgba(0,72,82,0.1); color: var(--secondary); padding: 6px 14px; border-radius: 99px; font-size: 0.85rem; font-weight: bold; border: 1px solid var(--border); }
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+        .grid-main { display: grid; grid-template-columns: 340px 1fr; gap: 20px; }
+        .btn { width: 100%; background: var(--primary); color: #fff; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .input { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid var(--border); margin-top: 4px; margin-bottom: 10px; font-family: monospace; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2 style="color:var(--earth);">🚀 AIoT Sensor Dashboard (Phase 2: Flask Microservice)</h2>
+            <div class="badge" id="backend-label">Phase 2/3: Flask Active</div>
+        </div>
+        <div class="grid-main">
+            <div style="display:flex; flex-direction:column; gap:16px;">
+                <div class="card">
+                    <h4 style="color:var(--earth); margin-bottom:10px;">🔧 Phase 2 Simulator</h4>
+                    <form id="p2Form">
+                        <label style="font-size:0.8rem; color:#504e4e;">Temperature (°C)</label>
+                        <input type="number" step="0.1" class="input" id="t2" value="24.5">
+                        <label style="font-size:0.8rem; color:#504e4e;">Humidity (%)</label>
+                        <input type="number" step="0.1" class="input" id="h2" value="52.0">
+                        <button type="submit" class="btn">Post to Flask Backend</button>
+                    </form>
+                </div>
+            </div>
+            <div class="card">
+                <div id="chart2" style="height:350px;"></div>
+            </div>
+        </div>
+    </div>
+    <script>
+        const CONFIG = { addEndpoint: 'api/add_data', getEndpoint: 'api/get_data' };
+
+        function detectBackend() {
+            fetch('api/get_data').then(res => {
+                const contentType = res.headers.get('content-type');
+                if (res.ok && contentType && contentType.includes('application/json')) {
+                    CONFIG.addEndpoint = 'api/add_data';
+                    CONFIG.getEndpoint = 'api/get_data';
+                    document.getElementById('backend-label').textContent = 'Phase 2/3: Flask Active';
+                } else {
+                    CONFIG.addEndpoint = 'addData.php';
+                    CONFIG.getEndpoint = 'getData.php';
+                    document.getElementById('backend-label').textContent = 'Phase 1: PHP Active';
+                }
+            }).catch(() => {
+                CONFIG.addEndpoint = 'addData.php';
+                CONFIG.getEndpoint = 'getData.php';
+                document.getElementById('backend-label').textContent = 'Phase 1: PHP Active (Fallback)';
+            });
+        }
+
+        let chart;
+        document.addEventListener('DOMContentLoaded', () => {
+            detectBackend();
+            chart = Highcharts.chart('chart2', {
+                chart: { type: 'spline', backgroundColor: '#ffffff' },
+                accessibility: { enabled: false },
+                title: { text: 'Phase 2: Flask Endpoint Real-time Monitoring', style: { color: '#663c2a' } },
+                xAxis: { categories: [] },
+                series: [
+                    { name: 'Temperature', data: [24.5, 25.0], color: '#d04500' },
+                    { name: 'Humidity', data: [52.0, 55.0], color: '#004852', yAxis: 1 }
+                ],
+                yAxis: [{ title: { text: 'Temp (°C)' } }, { title: { text: 'Hum (%)' }, opposite: true }],
+                credits: { enabled: false }
+            });
+        });
+
+        document.getElementById('p2Form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const t = document.getElementById('t2').value;
+            const h = document.getElementById('h2').value;
+            await fetch(`${CONFIG.addEndpoint}?temperature=${t}&humidity=${h}`);
+        });
+    </script>
+</body>
+</html>
